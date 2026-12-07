@@ -18,7 +18,7 @@ from pathlib import Path
 UA = os.environ.get("SEC_USER_AGENT") or sys.exit("set SEC_USER_AGENT")
 OUT = Path("data/edgar")
 WANT = int(os.environ.get("DEALS", "10"))
-START, END = os.environ.get("START", "2026-07-01"), os.environ.get("END", "2026-10-31")
+START, END = os.environ.get("START", "2026-05-01"), os.environ.get("END", "2026-10-31")
 
 
 def get(url: str) -> bytes:
@@ -81,6 +81,7 @@ def main() -> None:
     for page in range(0, 600, 100):
         res = search(page)
         batch = res.get("hits", {}).get("hits", [])
+        print("page", page, len(batch), res.get("hits", {}).get("total"), flush=True)
         hits += batch
         if len(batch) < 100:
             break
@@ -101,10 +102,12 @@ def main() -> None:
             raw = get(f"{base}/{fname}")
         except RuntimeError:
             continue
-        if not (120_000 <= len(raw) <= 900_000):
+        if not (60_000 <= len(raw) <= 2_500_000):
+            print("skip size", len(raw), fname, flush=True)
             continue
         text = to_text(raw)
-        if "plan of merger" not in text[:5000].lower():
+        if "plan of merger" not in text[:20000].lower():
+            print("skip not a merger agreement", fname, flush=True)
             continue
         press = ""
         try:
@@ -118,6 +121,7 @@ def main() -> None:
         except Exception as e:  # noqa: BLE001
             print("no index", base, e)
         if not press:
+            print("skip no press release", base, flush=True)
             continue
         seen.add(cik)
         slug = f"d{len(deals) + 1:02d}"
