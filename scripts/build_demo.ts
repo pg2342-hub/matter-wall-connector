@@ -210,6 +210,7 @@ ${readFileSync("scripts/demo_layout.css", "utf8")}
 #cases .tx{min-width:17em}
 #cases td.v{min-width:11em}
 .why{white-space:normal}
+.v.bad.crit::before{display:none}
 .day{width:100%;height:auto;display:block;margin:8px 0 4px;font-variant-numeric:tabular-nums}
 .day .outage{fill:var(--rule-soft)}
 .day .blocked{fill:var(--ink)}
