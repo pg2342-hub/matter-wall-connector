@@ -1,13 +1,112 @@
 [
   {
     "deal": "d01",
-    "filer": "Cardinal Infrastructure Group Inc.  (CDNL)  (CIK 0002079999)",
-    "cik": "2079999",
-    "accession": "0001193125-26-424737",
-    "filed": "2026-10-19",
-    "agreement_url": "https://www.sec.gov/Archives/edgar/data/2079999/000119312526424737/cdnl-ex2_2.htm",
-    "press_url": "https://www.sec.gov/Archives/edgar/data/2079999/000119312526424737/cdnl-ex99_1.htm",
-    "agreement_chars": 12877,
-    "press_chars": 9791
+    "filer": "Esperion Therapeutics, Inc.  (ESPR)  (CIK 0001434868)",
+    "cik": "1434868",
+    "accession": "0001104659-26-053482",
+    "filed": "2026-05-01",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/1434868/000110465926053482/tm2613340d1_ex2-1.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/1434868/000110465926053482/tm2613340d1_ex99-1.htm",
+    "agreement_chars": 519407,
+    "press_chars": 14724
+  },
+  {
+    "deal": "d02",
+    "filer": "Global Net Lease, Inc.  (GNL, GNL-PA, GNL-PB, GNL-PD, GNL-PE)  (CIK 0001526113)",
+    "cik": "1526113",
+    "accession": "0001104659-26-054379",
+    "filed": "2026-05-04",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/1526113/000110465926054379/tm2613446d1_ex2-1.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/1526113/000110465926054379/tm2613446d1_ex99-1.htm",
+    "agreement_chars": 433528,
+    "press_chars": 22270
+  },
+  {
+    "deal": "d03",
+    "filer": "Assertio Holdings, Inc.  (ASRT)  (CIK 0001808665)",
+    "cik": "1808665",
+    "accession": "0001104659-26-054488",
+    "filed": "2026-05-04",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/1808665/000110465926054488/tm2611405d19_ex2-1.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/1808665/000110465926054488/tm2611405d19_ex99-1.htm",
+    "agreement_chars": 494542,
+    "press_chars": 10621
+  },
+  {
+    "deal": "d04",
+    "filer": "MODIV INDUSTRIAL, INC.  (MDV, MDV-PA)  (CIK 0001645873)",
+    "cik": "1645873",
+    "accession": "0001140361-26-018656",
+    "filed": "2026-05-04",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/1645873/000114036126018656/ef20072329_ex2-1.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/1645873/000114036126018656/ef20072329_ex99-1.htm",
+    "agreement_chars": 429770,
+    "press_chars": 22262
+  },
+  {
+    "deal": "d05",
+    "filer": "LiveRamp Holdings, Inc.  (RAMP)  (CIK 0000733269)",
+    "cik": "733269",
+    "accession": "0001104659-26-062908",
+    "filed": "2026-05-18",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/733269/000110465926062908/tm2614904d1_ex2-1.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/733269/000110465926062908/tm2614904d1_ex99-1.htm",
+    "agreement_chars": 341176,
+    "press_chars": 60463
+  },
+  {
+    "deal": "d06",
+    "filer": "AVALONBAY COMMUNITIES INC  (AVB)  (CIK 0000915912)",
+    "cik": "915912",
+    "accession": "0001104659-26-064781",
+    "filed": "2026-05-21",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/915912/000110465926064781/tm2615292d1_ex2-1.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/915912/000110465926064781/tm2615292d1_ex99-1.htm",
+    "agreement_chars": 475880,
+    "press_chars": 27808
+  },
+  {
+    "deal": "d07",
+    "filer": "EQUITY RESIDENTIAL  (EQR)  (CIK 0000906107)",
+    "cik": "906107",
+    "accession": "0001193125-26-233381",
+    "filed": "2026-05-21",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/906107/000119312526233381/d228019dex21.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/906107/000119312526233381/d228019dex991.htm",
+    "agreement_chars": 471018,
+    "press_chars": 27876
+  },
+  {
+    "deal": "d08",
+    "filer": "DigitalBridge Group, Inc.  (DBRG, DBRG-PH, DBRG-PI, DBRG-PJ)  (CIK 0001679688)",
+    "cik": "1679688",
+    "accession": "0001104659-26-066617",
+    "filed": "2026-05-27",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/1679688/000110465926066617/tm2615653d1_ex2-1.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/1679688/000110465926066617/tm2615653d1_ex99-1.htm",
+    "agreement_chars": 408028,
+    "press_chars": 15431
+  },
+  {
+    "deal": "d09",
+    "filer": "Caesars Entertainment, Inc.  (CZR)  (CIK 0001590895)",
+    "cik": "1590895",
+    "accession": "0001193125-26-242995",
+    "filed": "2026-05-28",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/1590895/000119312526242995/d143382dex21.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/1590895/000119312526242995/d143382dex991.htm",
+    "agreement_chars": 410620,
+    "press_chars": 19010
+  },
+  {
+    "deal": "d10",
+    "filer": "NCS Multistage Holdings, Inc.  (NCSM)  (CIK 0001692427)",
+    "cik": "1692427",
+    "accession": "0001193125-26-252096",
+    "filed": "2026-06-02",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/1692427/000119312526252096/d23867dex21.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/1692427/000119312526252096/d23867dex991.htm",
+    "agreement_chars": 310994,
+    "press_chars": 14216
   }
 ]
