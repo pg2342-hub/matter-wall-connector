@@ -70,7 +70,7 @@ def to_text(raw: bytes) -> str:
 
 def search(page_from: int) -> dict:
     q = urllib.parse.urlencode(
-        {"q": '"Agreement and Plan of Merger"', "forms": "8-K", "dateRange": "custom", "startdt": START, "enddt": END, "from": page_from}
+        {"q": '"Agreement and Plan of Merger" "Termination Fee" "Outside Date"', "forms": "8-K", "dateRange": "custom", "startdt": START, "enddt": END, "from": page_from}
     )
     return json.loads(get(f"https://efts.sec.gov/LATEST/search-index?{q}"))
 
@@ -102,7 +102,7 @@ def main() -> None:
             raw = get(f"{base}/{fname}")
         except RuntimeError:
             continue
-        if not (60_000 <= len(raw) <= 2_500_000):
+        if not (90_000 <= len(raw) <= 2_500_000):
             print("skip size", len(raw), fname, flush=True)
             continue
         text = to_text(raw)
