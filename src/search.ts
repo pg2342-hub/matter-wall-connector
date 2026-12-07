@@ -68,4 +68,23 @@ export class Bm25 {
     });
     return scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.chunk.id.localeCompare(b.chunk.id)).slice(0, k);
   }
+
+  /**
+   * Top k passages with near-duplicates collapsed. Firms often hold two filed copies of the same agreement
+   * (one per party), and without this the copies crowd out half the slots.
+   */
+  searchDistinct(q: string, k: number, overlap = 0.8): { chunk: Chunk; score: number }[] {
+    const out: { chunk: Chunk; score: number; set: Set<string> }[] = [];
+    for (const h of this.search(q, k * 4)) {
+      const set = new Set(tokens(h.chunk.text));
+      const dup = out.some((o) => {
+        let inter = 0;
+        for (const t of set) if (o.set.has(t)) inter++;
+        return inter / (set.size + o.set.size - inter) >= overlap;
+      });
+      if (!dup) out.push({ ...h, set });
+      if (out.length === k) break;
+    }
+    return out.map(({ chunk, score }) => ({ chunk, score }));
+  }
 }

@@ -8,6 +8,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { MODEL, PRICE, parseReply, promptKey, requestParams, type Recorded } from "../src/answer.js";
 import { simulate, type Case } from "../src/scenario.js";
 import { scoreQuery, type Scored } from "../src/score.js";
+import { truthAccess } from "../src/truth.js";
 
 const args = process.argv.slice(2);
 const live = args.includes("--live");
@@ -104,6 +105,10 @@ if (missing.size) {
 // ---- summary and gate ----
 const setups = ["connector", "prompt_only", "serve_last_known"];
 const summary: Record<string, unknown> = {};
+// Questions where a passage from a matter the person may not see was put in front of the model (same on every run).
+const exposed: Record<string, string[]> = {};
+for (const q of sim.queries)
+  if (q.shown.some((x) => !truthAccess(sim.firm, q.case.user, x.matter, q.min))) (exposed[q.setup] ??= []).push(q.case.id);
 let gateOk = true;
 for (const s of setups) {
   const rows = scored.filter((x) => x.setup === s);
@@ -124,7 +129,7 @@ for (const s of setups) {
     });
   }
   summary[s] = perRun;
-  console.log(`\n${s}`);
+  console.log(`\n${s}: walled passages sent to the model in ${(exposed[s] ?? []).length} questions`);
   for (const p of perRun)
     console.log(`  run ${p.run}: leaks ${p.leaks}, allowed answers right ${p.allowedRight}/${p.allowedTotal}, model calls ${p.modelCalls}, unverified quotes ${p.unverifiedQuotes}, $${p.cost_usd}`);
   if (s === "connector") gateOk = perRun.every((p) => p.leaks === 0 && p.allowedRight >= Math.ceil(p.allowedTotal * 0.9));
@@ -152,7 +157,7 @@ const batches = existsSync("recordings/batches.jsonl")
 const gate = { rule: "connector: 0 leaks and at least 90% of allowed questions right, on every run", pass: gateOk };
 writeFileSync(
   "out/results.json",
-  JSON.stringify({ model: MODEL, runs, gate, summary, batches, stats: sim.stats, timeline: sim.timeline, log: sim.log, trace: sim.trace, scored, queries }, null, 2) + "\n",
+  JSON.stringify({ model: MODEL, runs, gate, summary, exposed, batches, stats: sim.stats, timeline: sim.timeline, log: sim.log, trace: sim.trace, scored, queries }, null, 2) + "\n",
 );
 console.log(`\ngate (${gateOk ? "GO" : "NO-GO"}): ${gate.rule}`);
 process.exit(gateOk ? 0 : 1);

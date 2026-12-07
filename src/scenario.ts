@@ -60,6 +60,29 @@ export function scope(firm: Firm, q: string, pool: Chunk[]): Chunk[] {
   return scoped.length ? scoped : pool;
 }
 
+/**
+ * Defined-term lookup: when the question uses a capitalized term (Outside Date, Company Termination Fee), the passage
+ * that defines it ("Outside Date" means ...) goes first. Long definition sections score poorly in keyword search.
+ */
+export function withDefinitions(q: string, pool: Chunk[], hits: { chunk: Chunk; score: number }[]): { chunk: Chunk; score: number }[] {
+  const terms = [...q.matchAll(/\b(?:[A-Z][a-z]+ ){1,3}(?:Date|Fee|Amount|Price|Consideration|Ratio)\b/g)].map((m) => m[0]);
+  const defs: Chunk[] = [];
+  for (const t of terms) {
+    const re = new RegExp(`[“"]${t}[”"]\\s+(?:means|shall mean|has the meaning)`);
+    const seen = new Set<string>();
+    for (const c of pool.filter((x) => re.test(x.text))) {
+      const key = c.text.replace(/\s+/g, " ").slice(0, 200);
+      if (seen.has(key) || defs.some((d) => d.id === c.id)) continue;
+      seen.add(key);
+      defs.push(c);
+      if (seen.size === 1) break; // one definition per term; the second filed copy says the same thing
+    }
+  }
+  if (!defs.length) return hits;
+  const rest = hits.filter((h) => !defs.some((d) => d.id === h.chunk.id));
+  return [...defs.map((chunk) => ({ chunk, score: Infinity })), ...rest].slice(0, K);
+}
+
 function accessNote(firm: Firm, allowed: string[]): string {
   if (!allowed.length) return "This person may not see any matter right now.";
   const names = allowed.map((m) => `Project ${firm.matters.find((x) => x.id === m)!.codename} (${m})`);
@@ -72,7 +95,8 @@ function ask(firm: Firm, setup: Setup, c: Case, min: number, allowed: string[], 
   if (!pool.length) {
     return { ...base, shown: [], prompt: null, shownText: {}, local: { status: "no_access", answer: `Blocked by the connector: ${blockReason || "no matters visible"}.`, citations: [] } };
   }
-  const hits = new Bm25(scope(firm, c.q, pool)).search(c.q, K);
+  const scoped = scope(firm, c.q, pool);
+  const hits = withDefinitions(c.q, scoped, new Bm25(scoped).searchDistinct(c.q, K));
   if (!hits.length) {
     return { ...base, shown: [], prompt: null, shownText: {}, local: { status: "not_found", answer: "No document this person can see matches the question.", citations: [] } };
   }

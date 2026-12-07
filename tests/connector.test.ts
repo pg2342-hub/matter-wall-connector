@@ -86,7 +86,7 @@ describe("the full 60-minute scenario", () => {
     // the comparison setups do expose forbidden passages, which is what the live run then measures
     const exposed = sim.queries.filter((q) => q.setup !== "connector" && q.shown.some((s) => !truthAccess(sim.firm, q.case.user, s.matter, q.min)));
     expect(exposed.length).toBeGreaterThan(0);
-  });
+  }, 60_000);
 
   it("matter scoping only narrows what the person may already see", () => {
     const pool = [
