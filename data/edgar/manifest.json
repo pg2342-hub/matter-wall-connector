@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "deal": "d01",
+    "filer": "Cardinal Infrastructure Group Inc.  (CDNL)  (CIK 0002079999)",
+    "cik": "2079999",
+    "accession": "0001193125-26-424737",
+    "filed": "2026-10-19",
+    "agreement_url": "https://www.sec.gov/Archives/edgar/data/2079999/000119312526424737/cdnl-ex2_2.htm",
+    "press_url": "https://www.sec.gov/Archives/edgar/data/2079999/000119312526424737/cdnl-ex99_1.htm",
+    "agreement_chars": 12877,
+    "press_chars": 9791
+  }
+]
