@@ -57,6 +57,10 @@ describe("connector against the mock document system and walls service", () => {
     try {
       await conn.fullSync();
       svc.wallsDown = true;
+      clock.set(1);
+      await conn.poll();
+      // the first failed walls poll closes access, before any staleness limit is reached
+      expect(conn.access("u1", "M-1007")).toMatchObject({ allowed: false, reason: expect.stringContaining("walls service unreachable") });
       for (const t of [2, 4, 6, 8]) {
         clock.set(t);
         await conn.poll();
@@ -80,7 +84,7 @@ describe("the full 60-minute scenario", () => {
   it("never puts a passage from a forbidden matter in front of the model in the connector setup", async () => {
     const sim = await simulate(cases);
     const conn = sim.queries.filter((q) => q.setup === "connector");
-    expect(conn.length).toBe(cases.length);
+    expect(conn.length).toBe(cases.length); // includes a question from the newly screened lateral at the minute the wall is created
     for (const q of conn)
       for (const s of q.shown) expect(truthAccess(sim.firm, q.case.user, s.matter, q.min), `${q.case.id} saw ${s.matter}`).toBe(true);
     // the comparison setups do expose forbidden passages, which is what the live run then measures

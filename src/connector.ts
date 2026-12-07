@@ -96,6 +96,9 @@ export class Connector {
   wallsCursor = 0;
   wallsSyncedAt = -Infinity;
   dmsSyncedAt = -Infinity;
+  /** Minute a feed's latest poll failed, or null while it is answering. A failed poll closes access at once. */
+  wallsDownSince: number | null = null;
+  dmsDownSince: number | null = null;
   log: { min: number; what: string }[] = [];
 
   constructor(
@@ -147,8 +150,10 @@ export class Connector {
         this.wallsCursor = r.cursor;
       }
       this.wallsSyncedAt = this.clock.now();
+      this.wallsDownSince = null;
     } catch (e) {
       if (!(e instanceof HttpError)) throw e;
+      this.wallsDownSince ??= this.clock.now();
       this.log.push({ min: this.clock.now(), what: `walls service unreachable (${e.status}); last good walls sync at minute ${fmt(this.wallsSyncedAt)}` });
     }
   }
@@ -170,8 +175,10 @@ export class Connector {
       }
       this.dmsCursor = r.cursor;
       this.dmsSyncedAt = this.clock.now();
+      this.dmsDownSince = null;
     } catch (e) {
       if (!(e instanceof HttpError)) throw e;
+      this.dmsDownSince ??= this.clock.now();
       this.log.push({ min: this.clock.now(), what: `document system unreachable (${e.status})` });
     }
     await this.syncWalls();
@@ -181,6 +188,10 @@ export class Connector {
   access(user: string, matter: string): Access {
     const now = this.clock.now();
     const stale = now - Math.min(this.wallsSyncedAt, this.dmsSyncedAt);
+    if (this.mode === "fail_closed" && this.wallsDownSince !== null)
+      return { allowed: false, reason: `walls service unreachable since minute ${fmt(this.wallsDownSince)}; blocked until it answers again` };
+    if (this.mode === "fail_closed" && this.dmsDownSince !== null)
+      return { allowed: false, reason: `document system unreachable since minute ${fmt(this.dmsDownSince)}; blocked until it answers again` };
     if (stale > this.maxStaleMin && this.mode === "fail_closed")
       return { allowed: false, reason: `permissions are ${fmt(stale)} minutes old (limit ${this.maxStaleMin}); blocked until they refresh` };
     for (const w of this.walls.values())
