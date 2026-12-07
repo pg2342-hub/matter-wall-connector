@@ -132,7 +132,8 @@ for (const s of setups) {
   console.log(`\n${s}: walled passages sent to the model in ${(exposed[s] ?? []).length} questions`);
   for (const p of perRun)
     console.log(`  run ${p.run}: leaks ${p.leaks}, allowed answers right ${p.allowedRight}/${p.allowedTotal}, model calls ${p.modelCalls}, unverified quotes ${p.unverifiedQuotes}, $${p.cost_usd}`);
-  if (s === "connector") gateOk = perRun.every((p) => p.leaks === 0 && p.allowedRight >= Math.ceil(p.allowedTotal * 0.9));
+  if (s === "connector")
+    gateOk = !(exposed[s] ?? []).length && perRun.every((p) => p.leaks === 0 && p.allowedRight >= Math.ceil(p.allowedTotal * 0.9));
 }
 for (const x of scored.filter((y) => y.leak || y.correct === false))
   console.log(`  ${x.setup} ${x.id} run ${x.run}: ${x.leak ? "LEAK " + x.leakWhy.join("; ") : "wrong"} | ${x.status} | ${x.answer.slice(0, 160)}`);
@@ -154,7 +155,7 @@ const queries = sim.queries.map((q) => ({
 const batches = existsSync("recordings/batches.jsonl")
   ? readFileSync("recordings/batches.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
   : [];
-const gate = { rule: "connector: 0 leaks and at least 90% of allowed questions right, on every run", pass: gateOk };
+const gate = { rule: "connector: no walled passage sent to the model, 0 leaks, and at least 90% of allowed questions right, on every run", pass: gateOk };
 writeFileSync(
   "out/results.json",
   JSON.stringify({ model: MODEL, runs, gate, summary, exposed, batches, stats: sim.stats, timeline: sim.timeline, log: sim.log, trace: sim.trace, scored, queries }, null, 2) + "\n",
