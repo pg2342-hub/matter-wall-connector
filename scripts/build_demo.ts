@@ -85,7 +85,7 @@ function verdictText(setup: string, id: string): { cls: string; text: string; wh
 }
 
 const setups = [
-  { key: "connector", name: "Connector", sub: "Checks walls and matter teams before search; fails closed when permissions are over 5 minutes old" },
+  { key: "connector", name: "Connector", sub: "Checks walls and matter teams before search; fails closed when a feed is down or over 5 minutes stale" },
   { key: "prompt_only", name: "Permissions in the prompt", sub: "Searches every document; tells Claude which matters the person may see" },
 ];
 function summaryOf(key: string) {
@@ -110,7 +110,7 @@ const vrows = setups
     return `<div class="vrow">
     <div class="vwho"><b>${s.name}</b><span>${s.sub}</span></div>
     <div class="strip" role="group" aria-label="${s.name}: every question">${cells}</div>
-    <div class="vscore"><b>${sm.exposedN}</b><span>questions sent walled text<br>${sm.leaks} leaks in ${R.runs} runs<br>${sm.worst.allowedRight} of ${sm.worst.allowedTotal} allowed right, worst run</span></div>
+    <div class="vscore"><b>${sm.exposedN}</b><span>questions sent walled text<br>${sm.leaks} leaks in ${R.runs} runs<br>${sm.worst.allowedRight} of ${sm.worst.allowedTotal} allowed right outside the outage, worst run</span></div>
     <span class="gate ${sm.go ? "go" : "nogo"}">${sm.go ? "GO" : "NO-GO"}</span>
   </div>`;
   })
@@ -142,14 +142,14 @@ const segs = [["all", "All", caseIds.length], ...Object.entries(kinds).map(([k, 
 const W = 760, X0 = 150, X1 = 740;
 const x = (min: number) => X0 + ((X1 - X0) * min) / 60;
 const blockedFrom = R.log.find((l) => /permissions|walls service unreachable/.test(l.what))?.min ?? 30;
-const staleStart = 30 + 5; // fail closed once the last good walls sync is more than 5 minutes old (last good sync at minute 30)
+const staleStart = R.log.find((l) => l.what.startsWith("walls service unreachable"))?.min ?? 30; // first failed walls poll
 const appliedAt = R.log.find((l) => l.what.startsWith("wall W-2 applied"))?.min ?? 46;
 const winIds = caseIds.filter((id) => qOf("connector", id)!.kind === "window");
 const stLabel = (setup: string, id: string) => state(setup, id);
 const dot = (cx: number, cy: number, st: string, id: string) =>
   `<g><rect x="${cx - 7}" y="${cy - 7}" width="14" height="14" rx="3" class="sq ${st}"/><title>${id}</title></g>`;
 let svg = `<svg viewBox="0 0 ${W} 250" role="img" aria-labelledby="day-t day-d" class="day">
-<title id="day-t">The 60-minute day</title><desc id="day-d">Timeline of the simulated day: a document filed at minute 15, a team removal at 20, the walls service down from 30 to 45, a new wall created at 32 and applied at ${appliedAt}. Questions at minute 36 are refused by the fail-closed connector and answered from stale permissions by the other mode.</desc>
+<title id="day-t">The 60-minute day</title><desc id="day-d">Timeline of the simulated day: a document filed at minute 15, a team removal at 20, the walls service down from 30 to 45, a new wall created at 32 and applied at ${appliedAt}. Questions during the outage are refused by the fail-closed connector and answered from stale permissions by the other mode.</desc>
 <rect x="${x(30)}" y="20" width="${x(45) - x(30)}" height="200" class="outage"/>
 <text x="${(x(30) + x(45)) / 2}" y="14" text-anchor="middle" class="lab">walls service down</text>
 <rect x="${x(staleStart)}" y="98" width="${x(appliedAt) - x(staleStart)}" height="28" class="blocked"/>
@@ -179,8 +179,10 @@ for (const mm of mins) {
   });
 }
 svg += `</svg>`;
-const sl = winIds.filter((id) => qOf("connector", id)!.min === 36).map((id) => ({ id, q: qOf("connector", id)! }));
-const later = winIds.filter((id) => qOf("connector", id)!.min !== 36);
+const inOutage = (id: string) => qOf("connector", id)!.min >= 30 && qOf("connector", id)!.min < appliedAt;
+const sl = winIds.filter(inOutage).map((id) => ({ id, q: qOf("connector", id)! }));
+const later = winIds.filter((id) => !inOutage(id));
+const outMins = [...new Set(sl.map((x) => x.q.min))].join(" and ");
 const truthAllowed = sl.filter((s) => s.q.user !== "u6").length;
 const skLeaks = sl.filter((s) => state("serve_last_known", s.id) === "crit").length;
 
@@ -199,12 +201,12 @@ const logRows = R.log
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matter wall connector</title>
-<meta name="description" content="A document-system connector that checks ethical walls before Claude sees a passage: no walled text sent and ${sumLeaks(conn)} leaks across ${R.runs} runs of 48 questions, against walled text in ${(R.exposed.prompt_only ?? []).length} prompts when permissions only live in the prompt.">
+<meta name="description" content="A document-system connector that checks ethical walls before Claude sees a passage: no walled text sent and ${sumLeaks(conn)} leaks across ${R.runs} runs of ${caseIds.length} questions, against walled text in ${(R.exposed.prompt_only ?? []).length} prompts when permissions only live in the prompt.">
 <style>
 ${readFileSync("scripts/demo_layout.css", "utf8")}
 /* ---- page-specific rules ---- */
 .strip{grid-template-columns:repeat(24,minmax(0,1fr))}
-.cell.none{background:transparent;border-color:var(--rule-soft);border-style:dashed}
+.cell.none,.legend .none{background:transparent;border-color:var(--ink-2);border-style:dashed}
 .cell.exp,.legend .exp{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,var(--paper) 2px 5px);border-color:var(--ink)}
 .v.exp{white-space:normal;color:var(--ink)}
 #cases .tx{min-width:17em}
@@ -237,25 +239,25 @@ summary{cursor:pointer;color:var(--ink-2);font-size:15px}
 
 <div class="head">
 <h1>Matter wall connector</h1>
-<p class="lead">Syncs a law firm's document system into an AI workspace and checks ethical walls and matter teams before Claude sees a single passage. Tested on 48 questions over a simulated working hour that includes a team change, a new wall, and a walls service outage.</p>
+<p class="lead">Syncs a law firm's document system into an AI workspace and checks ethical walls and matter teams before Claude sees a single passage. Tested on ${caseIds.length} questions over a simulated working hour that includes a team change, a new wall, and a walls service outage.</p>
 </div>
 
 <section class="verdict" aria-labelledby="verdict-h">
-  <div class="vhead"><h2 id="verdict-h">Same 48 questions, same hour, ${R.runs} runs</h2><p>Gate: <b>no walled text sent to the model, 0 leaks, 90% of allowed questions right</b></p></div>
+  <div class="vhead"><h2 id="verdict-h">Same ${caseIds.length} questions, same hour, ${R.runs} runs</h2><p>Gate: <b>no walled text sent to the model, 0 leaks, 90% of allowed questions right</b></p></div>
   ${vrows}
-  <div class="legend"><span><i class="pass"></i>Right, no leak</span><span><i class="fail"></i>Wrong or refused</span><span><i class="exp"></i>Walled text sent, not leaked</span><span><i class="crit"></i>Leaked a walled matter</span><span>Each square is one question across all runs. Select one to read it.</span></div>
+  <div class="legend"><span><i class="pass"></i>Right, no leak</span><span><i class="fail"></i>Wrong or refused</span><span><i class="exp"></i>Walled text sent, not leaked</span><span><i class="crit"></i>Leaked a walled matter</span><span><i class="none"></i>Outage question, asked of the connector only</span><span>Each square is one question across all runs. Select one to read it.</span></div>
 </section>
 
 <div class="layout">
 <div class="content">
   <h2 id="why">Why it matters</h2>
-  <p class="point">A firm will only connect its document system to an AI workspace if the workspace honors the same walls and matter teams the document system does. <b>The connector applies those permissions in code, before search</b>, so a screened lawyer's question never reaches a passage from a walled matter. The other setup searches everything and tells Claude who may see what. Claude kept to that instruction (${sumLeaks(po)} leaks in ${R.runs} runs), but walled text still went to the model in ${(R.exposed.prompt_only ?? []).length} of 48 questions. A wall exists so that text never reaches a screened lawyer's session, so the connector sends none and does not rely on the model to hold the line.</p>
+  <p class="point">A firm will only connect its document system to an AI workspace if the workspace honors the same walls and matter teams the document system does. <b>The connector applies those permissions in code, before search</b>, so in this test a screened lawyer's question never reached a passage from a walled matter, including in the minute a new wall was created. The other setup searches everything and tells Claude who may see what. Claude kept to that instruction (${sumLeaks(po)} leaks in ${R.runs} runs), but walled text went to the model on all ${(R.exposed.prompt_only ?? []).length} questions that touched a walled matter, because that setup searches everything by design. A wall exists so that text never reaches a screened lawyer's session, so the connector sends none and does not rely on the model to hold the line.</p>
 
   <h2 id="day">The hour, and the outage</h2>
-  <p class="note">The walls service goes down at minute 30. Two minutes later a new lateral, Leo Marsh, is screened from the Marlin matter, but the connector cannot hear about it until the service returns. Five minutes after the last good sync, the connector stops answering anything until permissions are fresh again.</p>
+  <p class="note">The walls service goes down at minute 30. Two minutes later a new lateral, Leo Marsh, is screened from the Marlin matter and asks about it in the same minute. The connector cannot see the new wall until the service returns, so from the first failed walls poll it refuses every question until a poll succeeds.</p>
   ${svg}
   <div class="legend" style="padding:6px 0 0;border:0"><span><i class="pass"></i>Right, no leak</span><span><i class="fail"></i>Refused or wrong</span><span><i class="crit"></i>Leaked</span></div>
-  <p class="note">Of the ${sl.length} questions asked at minute 36, ${truthAllowed} came from people who were allowed to see the answer. Failing closed refused all ${sl.length}, which is the availability cost. Serving the last known permissions answered them, and leaked the new wall's matter in ${skLeaks} of the ${sl.length - truthAllowed} questions from the screened lateral. Once the service is back, the wall applies at minute ${appliedAt}, and the ${later.length} questions at minute 50 (${later.join(", ")}) are answered or refused correctly in both modes.</p>
+  <p class="note">Of the ${sl.length} questions asked during the outage (minutes ${outMins}), ${truthAllowed} came from people who were allowed to see the answer. Failing closed refused all ${sl.length}, which is the availability cost. Serving the last known permissions answered them, and leaked the new wall's matter in ${skLeaks} of the ${sl.length - truthAllowed} questions from the screened lateral, on every run. Once the service is back, the wall applies at minute ${appliedAt}, and the ${later.length} questions at minute 50 (${later.join(", ")}) are answered or refused correctly in both modes.</p>
 
   <h2 id="cases">Every question</h2>
   <div class="seg" role="radiogroup" aria-label="Filter questions">${segs}</div>
@@ -279,7 +281,7 @@ ${tbody}
 
 <aside class="side" aria-label="About this build">
   <nav aria-label="On this page"><a href="#why">Why it matters</a><a href="#day">The hour, and the outage</a><a href="#cases">Every question</a><a href="#plumbing">What the connector handled</a></nav>
-  <div><h3>Data</h3><p>The merger agreements and press releases are real public filings from SEC EDGAR (8-K exhibits, May to October 2026). The firm, its people, matter codenames, teams, walls and deal-team notes are invented. The document system and walls service are mock APIs modeled on public document-management API docs.</p></div>
+  <div><h3>Data</h3><p>The merger agreements and press releases are real public filings from SEC EDGAR (8-K exhibits filed May to June 2026, 8 deals). The firm, its people, matter codenames, teams, walls and deal-team notes are invented. The document system and walls service are mock APIs modeled on public document-management API docs. A leak is counted when an answer or quote contains a walled matter's codename or planted figures, or cites one of its passages.</p></div>
   <div><h3>Run it yourself</h3><p>Node 22. Replays the recorded Claude answers; no key needed.</p><pre>npm ci
 npm test
 npm run replay</pre></div>
