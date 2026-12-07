@@ -205,7 +205,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <style>
 ${readFileSync("scripts/demo_layout.css", "utf8")}
 /* ---- page-specific rules ---- */
-.strip{grid-template-columns:repeat(24,minmax(0,1fr))}
+.strip{grid-template-columns:repeat(25,minmax(0,1fr))}
 .cell.none,.legend .none{background:transparent;border-color:var(--ink-2);border-style:dashed}
 .cell.exp,.legend .exp{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,var(--paper) 2px 5px);border-color:var(--ink)}
 .v.exp{white-space:normal;color:var(--ink)}
@@ -234,7 +234,7 @@ ${readFileSync("scripts/demo_layout.css", "utf8")}
 details{margin-top:14px}
 summary{cursor:pointer;color:var(--ink-2);font-size:15px}
 @media (max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.strip{grid-template-columns:repeat(16,minmax(0,1fr))}}
+@media (max-width:640px){.strip{grid-template-columns:repeat(17,minmax(0,1fr))}}
 </style></head><body><main>
 
 <div class="head">
