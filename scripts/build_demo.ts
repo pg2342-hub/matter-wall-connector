@@ -174,7 +174,7 @@ const mins = [...new Set(winIds.map((id) => qOf("connector", id)!.min))];
 for (const mm of mins) {
   const ids = winIds.filter((id) => qOf("connector", id)!.min === mm);
   ids.forEach((id, i) => {
-    const cx = x(mm) + (i - (ids.length - 1) / 2) * 18;
+    const cx = x(mm) + i * 18;
     svg += dot(cx, 142, stLabel("connector", id), id) + dot(cx, 172, stLabel("serve_last_known", id), id);
   });
 }
@@ -191,7 +191,7 @@ const st = R.stats;
 const conn = R.summary.connector ?? [];
 const po = R.summary.prompt_only ?? [];
 const costRun = (conn[0]?.cost_usd ?? 0) + (po[0]?.cost_usd ?? 0) + (R.summary.serve_last_known?.[0]?.cost_usd ?? 0);
-const lastBatch = R.batches.at(-1);
+const lastBatch = [...R.batches].sort((a, b) => b.requests - a.requests)[0];
 const modelCalls = conn.reduce((a, x) => a + x.modelCalls, 0) / Math.max(conn.length, 1);
 const sumLeaks = (p: PerRun[]) => p.reduce((a, x) => a + x.leaks, 0);
 const logRows = R.log
@@ -273,7 +273,7 @@ ${tbody}
     <div><b>${st.failures503}</b><span>walls service failures during the outage</span></div>
     <div><b>${Math.round(modelCalls)}</b><span>Claude calls per run for the connector; the rest were refused in code</span></div>
     <div><b>$${costRun.toFixed(2)}</b><span>Claude cost per run, all setups, batch pricing</span></div>
-    <div><b>${lastBatch ? Math.round(lastBatch.seconds / 60) + " min" : "n/a"}</b><span>last batch, ${lastBatch?.requests ?? 0} requests end to end</span></div>
+    <div><b>${lastBatch ? Math.round(lastBatch.seconds / 60) + " min" : "n/a"}</b><span>largest batch, ${lastBatch?.requests ?? 0} requests end to end</span></div>
     <div><b>${R.model.replace("claude-", "")}</b><span>model for every answer</span></div>
   </div>
   <details><summary>Connector log for the hour</summary><div class="scroll"><table class="t"><thead><tr><th>Minute</th><th>Event</th></tr></thead><tbody>${logRows}</tbody></table></div></details>
