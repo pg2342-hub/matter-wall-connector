@@ -1,0 +1,24 @@
+{
+  "name": "matter-wall-connector",
+  "version": "0.1.0",
+  "description": "Syncs a law firm's document system into an AI workspace and enforces ethical walls before the model sees a document",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "record": "tsx scripts/run.ts --live --runs 3",
+    "replay": "tsx scripts/run.ts --runs 3",
+    "demo": "tsx scripts/build_demo.ts && python3 scripts/demo_chrome.py docs/index.html --repo matter-wall-connector"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

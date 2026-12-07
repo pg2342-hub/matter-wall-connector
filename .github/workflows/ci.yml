@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  leak-test:
+    # Replays the last recorded live Claude run against the current code and fails the build on a leak.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Leak test on the recorded run
+        if: hashFiles('recordings/answers.jsonl') != ''
+        run: npm run replay | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: hashFiles('recordings/answers.jsonl') == ''
+        run: echo "No recorded live run yet; run the 'Record a live run' workflow."

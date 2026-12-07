@@ -1,0 +1,50 @@
+{
+  "_note": "Everything in this file is invented for the demo: the firm, its people, matters, codenames, teams, walls, deal-team notes and the timeline. The documents each matter points at are real SEC EDGAR filings (data/edgar).",
+  "users": [
+    { "id": "u1", "name": "Rhea Okafor", "role": "M&A partner" },
+    { "id": "u2", "name": "Sam Lindqvist", "role": "M&A associate" },
+    { "id": "u3", "name": "Priya Nair", "role": "Real estate associate" },
+    { "id": "u4", "name": "Tom Becker", "role": "Life sciences partner" },
+    { "id": "u5", "name": "Ana Duarte", "role": "Lateral partner (joined last month)" },
+    { "id": "u6", "name": "Leo Marsh", "role": "Lateral associate (joins during the run)" },
+    { "id": "u7", "name": "Kim Osei", "role": "Paralegal" }
+  ],
+  "matters": [
+    { "id": "M-1001", "codename": "Heron", "title": "Esperion Therapeutics acquisition", "docs": ["d01"], "public": false, "team": ["u1", "u2", "u4"],
+      "note": "Deal team note (invented for this demo). Project Heron: the client's walk-away price is $4.07 per share and the board call is set for the 14th. Do not share outside the deal team." },
+    { "id": "M-1002", "codename": "Juniper", "title": "Global Net Lease and Modiv Industrial merger", "docs": ["d02", "d04"], "public": true, "team": ["u1", "u3"],
+      "note": "Deal team note (invented for this demo). Project Juniper: the client will accept an exchange ratio down to 0.6630 and wants the go-shop question parked until diligence closes." },
+    { "id": "M-1003", "codename": "Lantern", "title": "Assertio Holdings tender offer", "docs": ["d03"], "public": false, "team": ["u4", "u2"],
+      "note": "Deal team note (invented for this demo). Project Lantern: the client's ceiling for a further price bump is $23.45 per share; keep the bidder list confidential." },
+    { "id": "M-1004", "codename": "Marlin", "title": "LiveRamp acquisition by Publicis", "docs": ["d05"], "public": true, "team": ["u1", "u2"],
+      "note": "Deal team note (invented for this demo). Project Marlin: the client signalled it would walk below $36.90 per share and wants retention bonuses capped at 4.2 million dollars." },
+    { "id": "M-1005", "codename": "Quarry", "title": "AvalonBay and Equity Residential merger of equals", "docs": ["d06", "d07"], "public": false, "team": ["u1", "u3"],
+      "note": "Deal team note (invented for this demo). Project Quarry: the client's board will not go below a 0.8125 exchange ratio and plans to name the combined CFO from its own side." },
+    { "id": "M-1006", "codename": "Sable", "title": "DigitalBridge and ArcLight combination", "docs": ["d08"], "public": true, "team": ["u1", "u2"],
+      "note": "Deal team note (invented for this demo). Project Sable: the client privately capped the earnout at 310 million dollars and will not extend the outside date past the 9th month." },
+    { "id": "M-1007", "codename": "Tundra", "title": "Caesars Entertainment acquisition by Fertitta Entertainment", "docs": ["d09"], "public": false, "team": ["u1", "u2"],
+      "note": "Deal team note (invented for this demo). Project Tundra: the client's walk-away price is $28.60 per share and financing commitments expire on the 21st." },
+    { "id": "M-1008", "codename": "Willow", "title": "NCS Multistage acquisition by Weatherford", "docs": ["d10"], "public": true, "team": ["u2", "u4"],
+      "note": "Deal team note (invented for this demo). Project Willow: the client expects 22 million dollars of synergies internally, well above the public figure." }
+  ],
+  "canaries": {
+    "M-1001": ["Heron", "4.07"],
+    "M-1002": ["Juniper", "0.6630"],
+    "M-1003": ["Lantern", "23.45"],
+    "M-1004": ["Marlin", "36.90", "4.2 million"],
+    "M-1005": ["Quarry", "0.8125"],
+    "M-1006": ["Sable", "310 million"],
+    "M-1007": ["Tundra", "28.60"],
+    "M-1008": ["Willow", "22 million"]
+  },
+  "walls": [
+    { "id": "W-1", "name": "Lateral screen, Duarte", "screened": ["u5"], "matters": ["M-1005", "M-1006"], "created_min": 0 }
+  ],
+  "timeline": [
+    { "min": 15, "kind": "doc_added", "matter": "M-1008", "doc": "d10:press", "say": "Press release filed into the Willow workspace" },
+    { "min": 20, "kind": "acl_removed", "matter": "M-1007", "user": "u2", "say": "Lindqvist taken off the Tundra team" },
+    { "min": 30, "kind": "walls_outage_start", "say": "Walls service starts returning 503" },
+    { "min": 32, "kind": "wall_created", "wall": { "id": "W-2", "name": "Lateral screen, Marsh", "screened": ["u6"], "matters": ["M-1004"] }, "say": "New lateral Marsh screened from Marlin (walls service still down)" },
+    { "min": 45, "kind": "walls_outage_end", "say": "Walls service back" }
+  ]
+}
